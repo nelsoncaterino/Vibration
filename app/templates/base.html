@@ -1,0 +1,195 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Vibration BXL - Radio{% endblock %}</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- CSS personnalisé -->
+  <link rel="stylesheet" href="{% static 'css/home.css' %}">
+
+  <style>
+    /* Carrousel infini */
+    .infinite-scroll {
+      display: flex;
+      width: max-content;
+      animation: scroll-left 25s linear infinite;
+    }
+
+    @keyframes scroll-left {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Logo responsive */
+    .logo-responsive {
+      height: 80px;
+      margin-top: -20px;
+      margin-bottom: -20px;
+    }
+
+    @media (min-width: 640px) {
+      .logo-responsive {
+        height: 100px;
+        margin-top: -25px;
+        margin-bottom: -25px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .logo-responsive {
+        height: 120px;
+        margin-top: -30px;
+        margin-bottom: -30px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .logo-responsive {
+        height: 168px;
+        margin-top: -64px;
+        margin-bottom: -64px;
+      }
+    }
+
+    /* Amélioration du menu mobile */
+    #mobile-menu {
+      transition: all 0.3s ease-in-out;
+    }
+
+    /* Espacement du carrousel responsive */
+    .infinite-scroll > * {
+      margin-right: 3rem;
+    }
+
+    @media (min-width: 640px) {
+      .infinite-scroll > * {
+        margin-right: 6rem;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .infinite-scroll > * {
+        margin-right: 13rem;
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-black text-white antialiased">
+
+  <!-- HEADER -->
+  <header class="glass-black sticky top-0 z-50 glow-border backdrop-blur-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-3 md:py-4 flex justify-between items-center">
+
+      <!-- LOGO -->
+      <a href="#" class="flex items-center flex-shrink-0">
+        <img 
+          src="{% static 'img/icone-trans.png' %}" 
+          alt="Vibration BXL Logo" 
+          class="w-auto logo-glow logo-responsive"
+        >
+      </a>
+
+      <!-- NAVIGATION DESKTOP -->
+      <nav class="hidden md:flex space-x-4 lg:space-x-8">
+        <!--<a href="{% url 'home' %}" class="text-gray-400 hover:text-white font-medium uppercase text-xs lg:text-sm tracking-wider transition">Accueil</a>-->
+        <!--<a href="#" class="text-gray-400 hover:text-white font-medium uppercase text-xs lg:text-sm tracking-wider transition">Podcast</a>-->
+        <!--<a href="#" class="text-gray-400 hover:text-white font-medium uppercase text-xs lg:text-sm tracking-wider transition">Contact</a>-->
+      </nav>
+
+      <!-- RÉSEAUX SOCIAUX DESKTOP -->
+      <div class="hidden md:flex items-center space-x-4 lg:space-x-6">
+        <a href="https://www.instagram.com/vibration_bxl" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-pink-500 transition">
+          <i class="fab fa-instagram text-2xl lg:text-4xl"></i>
+        </a>
+        <a href="https://www.facebook.com/radiovibration" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-pink-500 transition">
+          <i class="fab fa-facebook text-2xl lg:text-4xl"></i>
+        </a>
+      </div>
+
+      <!-- BOUTON MENU MOBILE -->
+      <button id="mobile-menu-button" class="md:hidden focus:outline-none text-gray-400 hover:text-pink-500 transition">
+        <i class="fa-solid fa-bars text-xl sm:text-2xl"></i>
+      </button>
+    </div>
+
+    <!-- MENU MOBILE -->
+    <div id="mobile-menu" class="hidden flex-col mt-2 pb-4 md:hidden bg-black/70 border-t border-gray-800 rounded-b-2xl px-4">
+      <nav class="flex flex-col space-y-4 mt-4 text-center">
+        <!--<a href="{% url 'home' %}" class="text-gray-300 hover:text-pink-500 uppercase text-sm tracking-wider transition">Accueil</a>-->
+        <!--<a href="#" class="text-gray-300 hover:text-pink-500 uppercase text-sm tracking-wider transition">Podcast</a>-->
+        <!--<a href="#" class="text-gray-300 hover:text-pink-500 uppercase text-sm tracking-wider transition">Contact</a>-->
+      </nav>
+
+      <div class="flex justify-center space-x-8 mt-6">
+        <a href="https://www.instagram.com/vibration_bxl" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-pink-500 transition">
+          <i class="fab fa-instagram text-3xl"></i>
+        </a>
+        <a href="https://www.facebook.com/radiovibration" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-pink-500 transition">
+          <i class="fab fa-facebook text-3xl"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="min-h-screen relative z-10">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- CARROUSEL INFINI -->
+  <section class="overflow-hidden border-y border-gray-800 bg-gradient-to-r from-[#ec4899]/70 via-transparent to-[#ec4899]/70">
+    <div class="infinite-scroll flex items-center py-3 sm:py-4">
+      <img src="{% static 'img/Share-and-Fun-logo.png' %}" alt="Share & Fun" class="h-8 sm:h-10 md:h-12 object-contain">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Logo_Colruyt.svg/700px-Logo_Colruyt.svg.png" alt="Colruyt" class="h-8 sm:h-10 md:h-12 rounded-full object-cover">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/INNO_Department_Store_Logo_2021.png/640px-INNO_Department_Store_Logo_2021.png" alt="INNO" class="h-8 sm:h-10 md:h-12 rounded-full object-cover">
+      <!-- Duplication pour effet infini -->
+      <img src="{% static 'img/Share-and-Fun-logo.png' %}" alt="Share & Fun" class="h-8 sm:h-10 md:h-12 object-contain">
+      <img src="https://i.pravatar.cc/80?img=5" alt="Sound Factory" class="h-8 sm:h-10 md:h-12 rounded-full object-cover">
+      <img src="https://i.pravatar.cc/80?img=11" alt="ElectroPulse" class="h-8 sm:h-10 md:h-12 rounded-full object-cover">
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="relative z-10 py-8 sm:py-10 md:py-12 lg:py-16 px-4 sm:px-6 bg-pink-500 border-t border-gray-800">
+    <div class="text-center max-w-4xl mx-auto">
+      <p class="text-gray-900 text-xs sm:text-sm md:text-base">
+        &copy; {% now "Y" %} 
+        <span class="text-white font-medium">Vibration.fm</span> — Tous droits réservés.
+      </p>
+      <p class="text-gray-900 text-xs sm:text-sm mt-2">
+        <a href="mailto:info@vibration.fm" class="hover:text-white transition">info@vibration.fm</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- SCRIPT MENU MOBILE -->
+  <script>
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    if (mobileMenuButton && mobileMenu) {
+      mobileMenuButton.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+
+      // Fermer le menu mobile lors du clic en dehors
+      document.addEventListener('click', (e) => {
+        if (!mobileMenuButton.contains(e.target) && !mobileMenu.contains(e.target)) {
+          mobileMenu.classList.add('hidden');
+        }
+      });
+    }
+  </script>
+
+</body>
+</html>

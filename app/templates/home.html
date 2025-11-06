@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Accueil | Vibration BXL{% endblock %}
+{% block content %}
+<!-- SECTION HERO (inchangée) -->
+<section class="relative overflow-hidden py-24 sm:py-32 bg-gradient-to-b from-black via-[#0a0a0a] to-[#111] text-center">
+  <!-- Glow d’arrière-plan -->
+  <div class="absolute inset-0 opacity-30 bg-[radial-gradient(circle_at_50%_20%,rgba(255,0,128,0.35),transparent_70%)]"></div>
+  <div class="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Titre principal -->
+    <div class="pt-24 text-center">
+      <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold text-white leading-tight drop-shadow-lg animate-neon">
+        La Radio des <span class="text-pink-500">Musiques Électroniques</span>
+      </h1>
+    </div>
+    <!-- PLAYER intégré -->
+    <div class="mt-10 sm:mt-12 bg-[#151515]/70 border border-gray-800 rounded-2xl p-6 sm:p-8 shadow-2xl w-full max-w-md sm:max-w-xl md:max-w-2xl mx-auto">
+      <h2 class="text-xl sm:text-2xl font-semibold text-white mb-4 text-center">
+        🎧 Écouter <span class="text-pink-500">Vibration</span> en direct
+      </h2>
+      <!-- Cover de la chanson -->
+      {% comment %} {% if player.cover_image %}
+        <img id="coverImage" src="{{ player.cover_image }}" alt="{{ player.name }}"
+             class="mx-auto rounded-xl shadow-lg mb-6 w-32 sm:w-40 md:w-48 h-32 sm:h-40 md:h-48 object-cover">
+      {% else %}
+        <div class="mx-auto mb-6 w-32 sm:w-40 md:w-48 h-32 sm:h-40 md:h-48 bg-gray-800 rounded-xl shadow-lg flex items-center justify-center text-gray-500">
+          Pas d'image
+        </div>
+      {% endif %}
+      <!-- Player audio -->
+      <audio id="radioPlayer" controls autoplay class="w-full rounded-lg shadow-md accent-pink-500">
+        <source src="https://vibrationbelgique.ice.infomaniak.ch/vibrationbelgique-high.aac?rp_source=1" type="audio/aac">
+        Votre navigateur ne supporte pas la lecture audio.
+      </audio>
+      <!-- Infos chanson -->
+      <div class="mt-4 bg-gray-800 p-4 rounded-xl text-center">
+        <p id="currentTitle" class="text-base sm:text-lg text-white font-semibold">
+          {{ player.current_title|default:"Titre non disponible" }}
+        </p>
+        <p id="currentArtist" class="text-gray-400 text-sm sm:text-base">
+          {{ player.current_artist|default:"" }}
+        </p> {% endcomment %}
+        <!-- Dans home.html -->
+{% if now_playing %}
+  {% if now_playing.error %}
+    <p class="text-red-500">Erreur : {{ now_playing.error }}</p>
+  {% else %}
+    <div class="now-playing bg-[#151515]/70 border border-gray-800 rounded-2xl p-6 shadow-2xl w-full max-w-md mx-auto mt-8">
+      <h2 class="text-xl font-semibold text-white mb-4 text-center">🎵 Now Playing sur RadioPlayer</h2>
+      {% if now_playing.track %}
+        <p class="text-white font-medium">{{ now_playing.track.title|default:"Titre non disponible" }}</p>
+        <p class="text-gray-400">{{ now_playing.track.artist|default:"Artiste non disponible" }}</p>
+      {% else %}
+        <p class="text-gray-400">Aucun titre en cours de lecture.</p>
+      {% endif %}
+      {% if now_playing.station %}
+        <p class="text-pink-500 mt-2">Station : {{ now_playing.station.name|default:"Inconnu" }}</p>
+      {% endif %}
+    </div>
+  {% endif %}
+{% else %}
+  <p class="text-gray-400 text-center mt-8">Aucune donnée "Now Playing" disponible.</p>
+{% endif %}
+
+
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION RADIOPLAYER (nouvelle) -->
+<section class="py-12 sm:py-16 bg-[#0a0a0a]">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="text-2xl sm:text-3xl font-bold text-white text-center mb-8">
+      Découvrez d'autres <span class="text-pink-500">Stations</span>
+    </h2>
+    <!-- Liste des stations RadioPlayer -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% if radioplayer_data.error %}
+        <div class="col-span-full text-center text-red-500 font-semibold">
+          {{ radioplayer_data.error }}
+        </div>
+      {% else %}
+        {% for station in radioplayer_data %}
+          <div class="bg-[#151515]/70 border border-gray-800 rounded-2xl p-4 shadow-lg hover:shadow-xl transition-shadow">
+            <div class="flex items-center space-x-4">
+              {% if station.logo %}
+                <img src="{{ station.logo }}" alt="{{ station.name }}" class="w-16 h-16 rounded-lg object-cover">
+              {% else %}
+                <div class="w-16 h-16 bg-gray-800 rounded-lg flex items-center justify-center text-gray-500">
+                  🎵
+                </div>
+              {% endif %}
+              <div class="flex-1">
+                <h3 class="text-white font-semibold text-lg">{{ station.name }}</h3>
+                <p class="text-gray-400 text-sm">{{ station.description|truncatechars:50 }}</p>
+              </div>
+            </div>
+            {% if station.streamUrl %}
+              <div class="mt-4">
+                <audio controls class="w-full rounded-lg accent-pink-500">
+                  <source src="{{ station.streamUrl }}" type="audio/mpeg">
+                  Votre navigateur ne supporte pas l'élément audio.
+                </audio>
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

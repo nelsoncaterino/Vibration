@@ -1,0 +1,81 @@
+<!-- templates/podcast/episode_detail.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ episode.podcast.title }} - Episode {{ episode.episode_number }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .podcast-header {
+            background-color: #d3d3d3;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .podcast-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: black;
+        }
+        .podcast-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .episode-container {
+            background-color: #d3d3d3;
+            margin: 20px auto;
+            padding: 20px;
+            width: 300px;
+            height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        .episode-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: black;
+            margin: 10px;
+        }
+        .episode-title {
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        .play-instruction {
+            margin-top: 20px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="podcast-header">
+        <div class="podcast-logo"></div>
+        <div class="podcast-title">{{ episode.podcast.title }}</div>
+    </div>
+
+    <div class="play-instruction">
+        if<br>
+        click<br>
+        alors<br>
+        then play episode
+    </div>
+
+    <div class="episode-container">
+        <div class="episode-logo"></div>
+        <div class="podcast-title">{{ episode.podcast.title }}</div>
+        <div class="episode-title">Episode {{ episode.episode_number }} : {{ episode.title }}</div>
+    </div>
+</body>
+</html>

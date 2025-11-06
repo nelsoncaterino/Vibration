@@ -1,0 +1,18 @@
+{% extends "admin/change_list.html" %}
+{% load static %}
+
+{% block content %}
+<h1>Dashboard GA4</h1>
+
+<p>Date actuelle : {{ now }}</p>
+
+<h2>Métriques GA4 :</h2>
+<ul>
+    {% for metric in ga4_metrics %}
+        <li>{{ metric.name }} : {{ metric.value }}</li>
+    {% empty %}
+        <li>Aucune donnée disponible</li>
+    {% endfor %}
+</ul>
+
+{% endblock %}
