@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Analysis...</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            background: #000;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        #cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f00;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            mix-blend-mode: difference;
+        }
+
+        .container {
+            padding: 20px;
+            height: 100vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .terminal {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .terminal-line {
+            margin: 5px 0;
+            opacity: 0;
+            animation: fadeIn 0.3s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .error {
+            color: #ff0000;
+            font-weight: bold;
+            text-shadow: 0 0 10px #ff0000;
+        }
+
+        .warning {
+            color: #ff9900;
+            text-shadow: 0 0 10px #ff9900;
+        }
+
+        .success {
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        .info {
+            color: #00ffff;
+        }
+
+        .header {
+            color: #ff0000;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px #ff0000;
+            animation: glitch 0.3s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            25% { transform: translate(-2px, 2px); }
+            50% { transform: translate(2px, -2px); }
+            75% { transform: translate(-2px, -2px); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            border: 2px solid #0f0;
+            margin: 20px 0;
+            position: relative;
+            box-shadow: 0 0 10px #0f0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0f0, #0a0);
+            width: 0%;
+            transition: width 0.5s;
+            box-shadow: 0 0 20px #0f0;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #000;
+            font-weight: bold;
+            mix-blend-mode: difference;
+        }
+
+        .detected-os {
+            background: rgba(255, 0, 0, 0.2);
+            border: 2px solid #ff0000;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 30px rgba(255, 0, 0, 0.5); }
+            50% { box-shadow: 0 0 50px rgba(255, 0, 0, 0.8); }
+        }
+
+        .data-package {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid #0f0;
+            padding: 10px;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+
+        .skull {
+            font-size: 100px;
+            text-align: center;
+            animation: rotate 2s infinite;
+            filter: drop-shadow(0 0 30px #ff0000);
+        }
+
+        @keyframes rotate {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .final-message {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            border: 5px solid #ff0000;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 0 50px #ff0000;
+            z-index: 9999;
+            animation: shake 0.3s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translate(-50%, -50%); }
+            25% { transform: translate(-52%, -48%); }
+            50% { transform: translate(-48%, -52%); }
+            75% { transform: translate(-52%, -52%); }
+        }
+
+        .final-message.show {
+            display: block;
+        }
+
+        .blink {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0; }
+        }
+
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .glitch-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9998;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.1) 0px,
+                rgba(0, 0, 0, 0.1) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            animation: scanlines 0.1s linear infinite;
+        }
+
+        @keyframes scanlines {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(2px); }
+        }
+    </style>
+</head>
+<body>
+    <div id="cursor"></div>
+    <div class="glitch-overlay"></div>
+    <canvas class="matrix-bg" id="matrix"></canvas>
+    
+    <div class="container">
+        <div class="header">⚠️ SECURITY BREACH DETECTED ⚠️</div>
+        <div id="terminal" class="terminal"></div>
+        
+        <div class="progress-bar" id="progressBar" style="display: none;">
+            <div class="progress-fill" id="progressFill"></div>
+            <div class="progress-text" id="progressText">0%</div>
+        </div>
+        
+        <div id="detectedOS" class="detected-os" style="display: none;"></div>
+        <div id="dataPackages"></div>
+    </div>
+
+    <div class="final-message" id="finalMessage">
+        <div class="skull">☠️💀☠️</div>
+        <h1 class="error" style="font-size: 48px; margin: 20px 0;">WELL DONE</h1>
+        <h2 class="success" style="font-size: 32px; margin: 20px 0;">WE'RE THE ONES WHO HACKED YOU</h2>
+        <h1 class="error blink" style="font-size: 64px; margin: 30px 0;">FUCK YOU</h1>
+        <p class="warning" style="font-size: 20px; margin-top: 30px;">
+            Your system information has been collected and transmitted.
+        </p>
+        <p class="info" style="font-size: 16px; margin-top: 20px;">
+            Next time, don't try to hack what you can't handle.
+        </p>
+    </div>
+
+    <script>
+        // Cursor tracking
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX - 10 + 'px';
+            cursor.style.top = e.clientY - 10 + 'px';
+        });
+
+        // Matrix background
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#0f0';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 35);
+
+        // Terminal output
+        const terminal = document.getElementById('terminal');
+        let lineDelay = 0;
+
+        function addLine(text, className = '', delay = 100) {
+            setTimeout(() => {
+                const line = document.createElement('div');
+                line.className = 'terminal-line ' + className;
+                line.textContent = text;
+                terminal.appendChild(line);
+                terminal.scrollTop = terminal.scrollHeight;
+            }, lineDelay);
+            lineDelay += delay;
+        }
+
+        // Get fake system info
+        function getSystemInfo() {
+            const userAgent = navigator.userAgent;
+            const platform = navigator.platform;
+            const language = navigator.language;
+            const screenRes = `${window.screen.width}x${window.screen.height}`;
+            const cores = navigator.hardwareConcurrency || 'Unknown';
+            const memory = navigator.deviceMemory || 'Unknown';
+            
+            return {
+                userAgent,
+                platform,
+                language,
+                screenRes,
+                cores,
+                memory
+            };
+        }
+
+        // Detect if suspicious (fake detection)
+        function detectHackingOS() {
+            const userAgent = navigator.userAgent.toLowerCase();
+            const platform = navigator.platform.toLowerCase();
+            
+            // Fake detection - just for show
+            const suspiciousKeywords = ['linux', 'unix', 'x11'];
+            const isSuspicious = suspiciousKeywords.some(keyword => 
+                userAgent.includes(keyword) || platform.includes(keyword)
+            );
+
+            const hackingOS = [
+                'Kali Linux',
+                'Parrot OS',
+                'BlackArch',
+                'BackBox',
+                'Pentoo',
+                'Security Onion',
+                'DEFT Linux',
+                'Samurai Web Testing Framework'
+            ];
+
+            return {
+                detected: isSuspicious || Math.random() > 0.3, // 70% chance to "detect"
+                os: hackingOS[Math.floor(Math.random() * hackingOS.length)]
+            };
+        }
+
+        // Generate fake data packages
+        function generateFakeData() {
+            const dataTypes = [
+                'Browser Cookies',
+                'Saved Passwords',
+                'SSH Keys',
+                'Network Configuration',
+                'Running Processes',
+                'Installed Software',
+                'System Logs',
+                'User Credentials',
+                'WiFi Passwords',
+                'Browser History',
+                'Downloaded Files List',
+                'Active Connections',
+                'Environment Variables',
+                'Clipboard Content',
+                'Desktop Screenshots',
+                'Keylogger Data',
+                'Webcam Access',
+                'Microphone Data',
+                'GPS Location',
+                'IP Address Information'
+            ];
+
+            return dataTypes;
+        }
+
+        // Main sequence
+        async function runSequence() {
+            addLine('='.repeat(80), 'info');
+            addLine('INTRUSION DETECTION SYSTEM v6.66', 'error');
+            addLine('='.repeat(80), 'info');
+            addLine('');
+            addLine('[!] Unauthorized access attempt detected', 'warning', 200);
+            addLine('[*] Initializing counter-intrusion protocol...', 'info', 300);
+            addLine('');
+            
+            // System analysis
+            addLine('[+] Analyzing incoming connection...', 'success', 400);
+            const sysInfo = getSystemInfo();
+            addLine(`[*] User-Agent: ${sysInfo.userAgent}`, 'info', 200);
+            addLine(`[*] Platform: ${sysInfo.platform}`, 'info', 200);
+            addLine(`[*] Language: ${sysInfo.language}`, 'info', 200);
+            addLine(`[*] Screen Resolution: ${sysInfo.screenRes}`, 'info', 200);
+            addLine(`[*] CPU Cores: ${sysInfo.cores}`, 'info', 200);
+            addLine(`[*] RAM: ${sysInfo.memory} GB`, 'info', 200);
+            addLine('');
+
+            // OS Detection
+            setTimeout(() => {
+                addLine('[+] Running OS fingerprinting...', 'success', 0);
+                const detection = detectHackingOS();
+                
+                setTimeout(() => {
+                    if (detection.detected) {
+                        addLine('[!!!] HACKING OPERATING SYSTEM DETECTED [!!!]', 'error', 0);
+                        addLine(`[!!!] Identified as: ${detection.os}`, 'error', 200);
+                        addLine('[!!!] THREAT LEVEL: CRITICAL', 'error', 200);
+                        addLine('');
+                        
+                        const detectedDiv = document.getElementById('detectedOS');
+                        detectedDiv.style.display = 'block';
+                        detectedDiv.innerHTML = `
+                            <h2 class="error">⚠️ HACKING OS DETECTED ⚠️</h2>
+                            <p class="warning">System: ${detection.os}</p>
+                            <p class="error">Threat Level: CRITICAL</p>
+                            <p class="info">Initiating data collection protocol...</p>
+                        `;
+                    }
+                    
+                    addLine('[+] Deploying reverse exploitation toolkit...', 'success', 500);
+                    addLine('[+] Establishing backdoor connection...', 'success', 400);
+                    addLine('[+] Escalating privileges...', 'success', 400);
+                    addLine('[+] ROOT ACCESS GRANTED', 'error', 400);
+                    addLine('');
+
+                    // Data collection
+                    setTimeout(() => {
+                        addLine('[*] Beginning system enumeration...', 'info', 0);
+                        addLine('');
+                        
+                        const dataTypes = generateFakeData();
+                        const packagesDiv = document.getElementById('dataPackages');
+                        
+                        dataTypes.forEach((dataType, index) => {
+                            setTimeout(() => {
+                                const size = (Math.random() * 100 + 10).toFixed(2);
+                                addLine(`[+] Extracting: ${dataType} (${size} MB)`, 'success', 0);
+                                
+                                const packageDiv = document.createElement('div');
+                                packageDiv.className = 'data-package';
+                                packageDiv.innerHTML = `
+                                    <strong>📦 Package ${index + 1}:</strong> ${dataType}<br>
+                                    <span class="info">Size: ${size} MB | Status: </span><span class="success">✓ EXTRACTED</span>
+                                `;
+                                packagesDiv.appendChild(packageDiv);
+                            }, index * 300);
+                        });
+
+                        // Progress bar
+                        setTimeout(() => {
+                            addLine('');
+                            addLine('[*] Compressing data into archive...', 'warning', 0);
+                            const progressBar = document.getElementById('progressBar');
+                            progressBar.style.display = 'block';
+                            
+                            let progress = 0;
+                            const progressInterval = setInterval(() => {
+                                progress += Math.random() * 15;
+                                if (progress >= 100) {
+                                    progress = 100;
+                                    clearInterval(progressInterval);
+                                    
+                                    setTimeout(() => {
+                                        addLine('[+] Archive created: system_dump_' + Date.now() + '.zip', 'success', 0);
+                                        addLine('[*] Archive size: ' + (Math.random() * 500 + 100).toFixed(2) + ' MB', 'info', 200);
+                                        addLine('');
+                                        addLine('[*] Establishing secure connection to command server...', 'warning', 400);
+                                        addLine('[+] Connection established: 185.220.101.'+Math.floor(Math.random()*255), 'success', 600);
+                                        addLine('[*] Uploading data package...', 'warning', 400);
+                                        
+                                        // Upload simulation
+                                        setTimeout(() => {
+                                            let uploadProgress = 0;
+                                            const uploadInterval = setInterval(() => {
+                                                uploadProgress += Math.random() * 20;
+                                                if (uploadProgress >= 100) {
+                                                    uploadProgress = 100;
+                                                    clearInterval(uploadInterval);
+                                                    
+                                                    document.getElementById('progressFill').style.width = '100%';
+                                                    document.getElementById('progressText').textContent = '100%';
+                                                    
+                                                    setTimeout(() => {
+                                                        addLine('');
+                                                        addLine('[+] UPLOAD COMPLETE', 'error', 0);
+                                                        addLine('[+] Data successfully transmitted to remote server', 'success', 200);
+                                                        addLine('[*] Cleaning traces...', 'info', 400);
+                                                        addLine('[+] Traces cleaned', 'success', 400);
+                                                        addLine('');
+                                                        addLine('='.repeat(80), 'error', 200);
+                                                        addLine('MISSION ACCOMPLISHED', 'error', 200);
+                                                        addLine('='.repeat(80), 'error', 200);
+                                                        
+                                                        // Show final message
+                                                        setTimeout(() => {
+                                                            document.getElementById('finalMessage').classList.add('show');
+                                                            playAlarm();
+                                                        }, 1000);
+                                                    }, 1000);
+                                                } else {
+                                                    document.getElementById('progressFill').style.width = uploadProgress + '%';
+                                                    document.getElementById('progressText').textContent = Math.floor(uploadProgress) + '%';
+                                                }
+                                            }, 200);
+                                        }, 1000);
+                                    }, 1000);
+                                } else {
+                                    document.getElementById('progressFill').style.width = progress + '%';
+                                    document.getElementById('progressText').textContent = Math.floor(progress) + '%';
+                                }
+                            }, 300);
+                        }, dataTypes.length * 300 + 1000);
+                    }, 2000);
+                }, 1500);
+            }, lineDelay + 500);
+        }
+
+        // Alarm sound
+        function playAlarm() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => {
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        
+                        oscillator.frequency.value = 800;
+                        oscillator.type = 'square';
+                        gainNode.gain.value = 0.1;
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        
+                        oscillator.start();
+                        oscillator.stop(audioContext.currentTime + 0.2);
+                    }, i * 400);
+                }
+            } catch (e) {}
+        }
+
+        // Block right click
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        
+        // Block dev tools
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'F12' || 
+                (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key)) ||
+                (e.ctrlKey && e.key === 'u')) {
+                e.preventDefault();
+                addLine('[!!!] Nice try! Dev tools disabled.', 'error', 0);
+            }
+        });
+
+        // Start the sequence
+        runSequence();
+
+        // Fake title changes
+        const titles = [
+            '⚠️ ANALYZING SYSTEM...',
+            '⚠️ COLLECTING DATA...',
+            '⚠️ UPLOADING...',
+            '☠️ YOU ARE HACKED ☠️',
+            '⚠️ COMPROMISED ⚠️'
+        ];
+        
+        let titleIndex = 0;
+        setInterval(() => {
+            document.title = titles[titleIndex];
+            titleIndex = (titleIndex + 1) % titles.length;
+        }, 2000);
+    </script>
+</body>
+</html>
